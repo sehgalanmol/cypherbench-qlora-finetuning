@@ -117,11 +117,6 @@ curl -X POST http://localhost:8000/query \
 
 The FastAPI code lives in [`fastapi/main.py`](fastapi/main.py). The model loads lazily on the first request; if heavy dependencies (torch/transformers/peft/bitsandbytes) or a GPU are unavailable, the service falls back to a canned response so the API stays reachable.
 
-## Deployment
-
-Deploy the FastAPI service anywhere that runs containers (e.g. Hugging Face Spaces SDK, Fly.io, Railway, Render, AWS App Runner, Google Cloud Run). See [`Dockerfile`](Dockerfile) for a container build.
-
-A Hugging Face Space demo (`space/`) calls this service via the `FASTAPI_URL` environment variable, falling back to loading the adapter directly when the URL is not set.
 
 ## Repository layout
 
