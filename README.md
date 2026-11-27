@@ -15,14 +15,6 @@ This repository contains the LoRA adapter only (not the full base model).
 - **Task:** Natural language question → Cypher query
 - **Adapter format:** Safetensors
 
-## Demo (Hugging Face Space)
-
-A Gradio demo Space is available for trying the model:
-
-**[CypherBench Qwen2.5-1.5B QLoRA Demo](https://huggingface.co/spaces/anmolsehgal/cypherbench-qwen2.5-1.5b-qlora-demo)** *(create the Space and link it here)*
-
-The Space calls a deployed FastAPI inference service (see [Deployment](#deployment)) or loads the adapter directly.
-
 ## Evaluation results
 
 Evaluated on a 100-sample pilot subset of the official CypherBench test split:
