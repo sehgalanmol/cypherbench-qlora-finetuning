@@ -18,7 +18,7 @@ ADAPTER_REPO = os.getenv("ADAPTER_REPO", "anmolsehgal/cypherbench-qwen2.5-1.5b-q
 # Tokenizer loads on CPU; fine at module level.
 tokenizer = AutoTokenizer.from_pretrained(ADAPTER_REPO, subfolder="adapter")
 
-# Base model + QLoRA adapter load on "cuda" at module level.
+# Base model loads on "cuda" at module level.
 # ZeroGPU enables PyTorch CUDA emulation at startup, so this works without a real GPU.
 quant_config = BitsAndBytesConfig(
     load_in_4bit=True,
@@ -34,12 +34,23 @@ base = AutoModelForCausalLM.from_pretrained(
     trust_remote_code=True,
 )
 
-model = PeftModel.from_pretrained(
-    base,
-    ADAPTER_REPO,
-    subfolder="adapter",
-)
-model.eval()
+# PeftModel (with QLoRA adapter) is created lazily inside @spaces.GPU,
+# because loading adapter safetensors needs a real GPU which is only
+# allocated inside decorated functions.
+_peft_model = None
+
+
+def _get_peft_model():
+    global _peft_model
+    if _peft_model is None:
+        _peft_model = PeftModel.from_pretrained(
+            base,
+            ADAPTER_REPO,
+            subfolder="adapter",
+        )
+        _peft_model.eval()
+    return _peft_model
+
 
 SYSTEM_PROMPT = (
     "You are an expert Cypher query writer. Output ONLY a single valid Cypher query. "
@@ -77,6 +88,7 @@ def _canned(question: str) -> str:
 
 @spaces.GPU
 def generate_local(question: str) -> str:
+    model = _get_peft_model()
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": question},
