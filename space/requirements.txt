@@ -1,0 +1,8 @@
+gradio>=4.0
+transformers
+peft
+accelerate
+bitsandbytes
+spaces
+
+# torch is provided by the ZeroGPU runtime; do not pin here.
